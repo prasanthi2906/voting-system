@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Voter - Voting Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">🗳️ Voting Platform</h1>
+            <div class="nav-links">
+                <% if (user) { %>
+                    <span>Welcome, <%= user.username %> (<%= user.role %>)</span>
+                    <form method="POST" action="/logout" style="display:inline;">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <div class="dashboard-header">
+            <h1>➕ Add Voter</h1>
+            <p>Add a single voter to <%= election.title %></p>
+            <a href="/admin/elections/<%= election.id %>/voters" class="btn-secondary">← Back to Voters</a>
+        </div>
+
+        <% if (error) { %>
+            <div class="alert error"><%= error %></div>
+        <% } %>
+
+        <form method="POST" action="/admin/elections/<%= election.id %>/add-voter" class="election-form">
+            <div class="form-group">
+                <label for="voter_id">Voter ID:</label>
+                <input type="text" id="voter_id" name="voter_id" required 
+                       placeholder="Enter unique voter ID (e.g., STU004)">
+            </div>
+            
+            <div class="form-group">
+                <label for="voter_name">Voter Name:</label>
+                <input type="text" id="voter_name" name="voter_name" required 
+                       placeholder="Enter voter's full name">
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Add Voter</button>
+                <a href="/admin/elections/<%= election.id %>/voters" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+
+        <div class="info-box">
+            <h3>💡 Voter ID Tips</h3>
+            <ul>
+                <li>Voter ID must be unique for this election</li>
+                <li>Use consistent format (e.g., STU001, STU002, etc.)</li>
+                <li>Voters will use this ID to login and vote</li>
+                <li>For bulk additions, use the "Bulk Add Voters" option</li>
+            </ul>
+        </div>
+    </main>
+
+    <style>
+        .info-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin-top: 30px;
+            color: white;
+        }
+        
+        .info-box h3 {
+            margin-bottom: 15px;
+        }
+        
+        .info-box ul {
+            padding-left: 20px;
+        }
+        
+        .info-box li {
+            margin-bottom: 8px;
+        }
+    </style>
+</body>
+</html>

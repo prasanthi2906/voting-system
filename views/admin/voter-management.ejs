@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Management - Voting Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">🗳️ Voting Platform</h1>
+            <div class="nav-links">
+                <% if (user) { %>
+                    <span>Welcome, <%= user.username %> (<%= user.role %>)</span>
+                    <form method="POST" action="/logout" style="display:inline;">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <div class="dashboard-header">
+            <h1>👥 Voter Management</h1>
+            <p>Manage voters across all your elections</p>
+            <a href="/admin" class="btn-secondary">← Back to Dashboard</a>
+        </div>
+
+        <% if (elections.length > 0) { %>
+            <div class="election-grid">
+                <% elections.forEach(election => { %>
+                    <div class="election-card">
+                        <div class="election-header">
+                            <h3><%= election.title %></h3>
+                            <span class="status <%= election.status %>"><%= election.status %></span>
+                        </div>
+                        <p><%= election.description %></p>
+                        
+                        <div class="election-stats">
+                            <div class="stat">
+                                <span class="stat-number"><%= election.voter_count || 0 %></span>
+                                <span class="stat-label">Eligible Voters</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number"><%= election.votes_cast || 0 %></span>
+                                <span class="stat-label">Votes Cast</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number">
+                                    <%= election.voter_count > 0 ? Math.round((election.votes_cast / election.voter_count) * 100) : 0 %>%
+                                </span>
+                                <span class="stat-label">Participation</span>
+                            </div>
+                        </div>
+                        
+                        <div class="election-actions">
+                            <a href="/admin/elections/<%= election.id %>/voters" class="btn-small">Manage Voters</a>
+                            <a href="/admin/elections/<%= election.id %>/results" class="btn-small">View Results</a>
+                            <a href="/admin/elections/<%= election.id %>/add-voter" class="btn-small">Add Voter</a>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } else { %>
+            <div class="empty-state">
+                <div class="empty-icon">👥</div>
+                <h3>No Elections Found</h3>
+                <p>You haven't created any elections yet. Create an election to start managing voters.</p>
+                <a href="/admin/elections/new" class="btn-primary">Create Your First Election</a>
+            </div>
+        <% } %>
+    </main>
+</body>
+</html>

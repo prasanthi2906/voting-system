@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Dashboard - Voting Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">🗳️ Voting Platform</h1>
+            <div class="nav-links">
+                <% if (user) { %>
+                    <span>Welcome, <%= user.username %> (<%= user.role %>)</span>
+                    <form method="POST" action="/logout" style="display:inline;">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <div class="dashboard-header">
+            <h1>👤 Voter Dashboard</h1>
+            <p>Secure Voting Platform - Cast your vote securely in active elections</p>
+        </div>
+
+        <div class="voter-info-card">
+            <h3>👤 Voter Information</h3>
+            <div class="voter-details">
+                <div class="voter-detail">
+                    <span class="detail-label">Voter ID:</span>
+                    <span class="detail-value"><%= user.username %></span>
+                </div>
+                <div class="voter-detail">
+                    <span class="detail-label">Role:</span>
+                    <span class="detail-value"><%= user.role %></span>
+                </div>
+                <div class="voter-detail">
+                    <span class="detail-label">Status:</span>
+                    <span class="status active">Eligible Voter</span>
+                </div>
+                <div class="voter-detail">
+                    <span class="detail-label">Elections Available:</span>
+                    <span class="detail-value"><%= activeElections.length %> active, <%= allElections.length %> total</span>
+                </div>
+            </div>
+        </div>
+
+        <% if (activeElections.length === 0 && allElections.length === 0) { %>
+            <div class="empty-state">
+                <div class="empty-icon">🔍</div>
+                <h3>No Elections Available</h3>
+                <p>You are not currently eligible for any elections, or there are no active elections.</p>
+                <div class="debug-info">
+                    <p><strong>Debug Info:</strong></p>
+                    <p>Voter ID: <code><%= user.username %></code></p>
+                    <p>If you believe this is an error, please contact the election administrator.</p>
+                </div>
+            </div>
+        <% } %>
+
+        <div class="elections-section">
+            <h2>🗳️ Active Elections (<%= activeElections.length %>)</h2>
+            
+            <% if (activeElections.length > 0) { %>
+                <div class="election-grid">
+                    <% activeElections.forEach(election => { %>
+                        <div class="election-card">
+                            <div class="election-header">
+                                <h3><%= election.title %></h3>
+                                <span class="status active">Active</span>
+                            </div>
+                            <p><%= election.description %></p>
+                            
+                            <div class="election-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">📅 Ends</span>
+                                    <span class="meta-value"><%= new Date(election.end_date).toLocaleDateString() %></span>
+                                </div>
+                                <div class="meta-item">
+                                    <% if (election.has_voted) { %>
+                                        <span class="voted-badge">Already Voted ✓</span>
+                                    <% } else { %>
+                                        <span class="meta-label">Status</span>
+                                        <span class="meta-value ready-to-vote">Ready to Vote</span>
+                                    <% } %>
+                                </div>
+                            </div>
+                            
+                            <div class="election-stats">
+                                <div class="stat">
+                                    <span class="stat-number">3</span>
+                                    <span class="stat-label">Candidates</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-number <%= election.has_voted ? 'voted' : 'pending' %>">
+                                        <%= election.has_voted ? 'Voted' : 'Pending' %>
+                                    </span>
+                                    <span class="stat-label">Your Status</span>
+                                </div>
+                            </div>
+                            
+                            <div class="election-actions">
+                                <% if (election.has_voted) { %>
+                                    <button class="btn-disabled" disabled>Already Voted</button>
+                                <% } else { %>
+                                    <a href="/vote/<%= election.id %>" class="btn-primary">Vote Now</a>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else if (allElections.length > 0) { %>
+                <div class="empty-state">
+                    <div class="empty-icon">⏰</div>
+                    <h3>No Active Elections Right Now</h3>
+                    <p>There are no currently active elections, but you have participated in past elections.</p>
+                </div>
+            <% } %>
+        </div>
+
+        <% if (allElections.length > 0) { %>
+            <div class="elections-section">
+                <h2>📋 Your Election History (<%= allElections.length %>)</h2>
+                
+                <div class="election-list">
+                    <% allElections.forEach(election => { %>
+                        <div class="election-item">
+                            <div class="election-info">
+                                <h4><%= election.title %></h4>
+                                <p><%= election.description %></p>
+                                <div class="election-meta">
+                                    <span class="status <%= election.status %>"><%= election.status %></span>
+                                    <span><%= new Date(election.start_date).toLocaleDateString() %> - <%= new Date(election.end_date).toLocaleDateString() %></span>
+                                </div>
+                            </div>
+                            <div class="election-actions">
+                                <% if (election.status === 'active' && !election.has_voted) { %>
+                                    <a href="/vote/<%= election.id %>" class="btn-primary">Vote Now</a>
+                                <% } else if (election.has_voted) { %>
+                                    <span class="voted-badge">Voted ✓</span>
+                                <% } else if (election.status === 'completed') { %>
+                                    <span class="completed-badge">Completed</span>
+                                <% } else { %>
+                                    <span class="status <%= election.status %>"><%= election.status %></span>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+        <% } %>
+    </main>
+
+    <style>
+        .ready-to-vote {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .stat-number.voted {
+            color: #28a745;
+        }
+        
+        .stat-number.pending {
+            color: #ffc107;
+        }
+        
+        .debug-info {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: left;
+        }
+        
+        .debug-info code {
+            background: rgba(255,255,255,0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+    </style>
+</body>
+</html>

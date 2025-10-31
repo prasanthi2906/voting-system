@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Election - Voting Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">🗳️ Voting Platform</h1>
+            <div class="nav-links">
+                <% if (user) { %>
+                    <span>Welcome, <%= user.username %> (<%= user.role %>)</span>
+                    <form method="POST" action="/logout" style="display:inline;">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <div class="dashboard-header">
+            <h1>🏛️ <%= election ? 'Edit Election' : 'Create New Election' %></h1>
+            <p><%= election ? 'Update election details and candidates' : 'Set up a new election with candidates and voting period' %></p>
+        </div>
+
+        <form method="POST" action="<%= action %>" class="election-form">
+            <div class="form-group">
+                <label for="title">📝 Election Title:</label>
+                <input type="text" id="title" name="title" value="<%= election ? election.title : '' %>" required 
+                       placeholder="Enter election title (e.g., Student Council Election)">
+            </div>
+            
+            <div class="form-group">
+                <label for="description">📄 Description:</label>
+                <textarea id="description" name="description" rows="3" 
+                          placeholder="Describe the purpose and scope of this election"><%= election ? election.description : '' %></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="start_date">🕐 Start Date & Time:</label>
+                    <input type="datetime-local" id="start_date" name="start_date" 
+                           value="<%= election ? election.start_date.slice(0,16) : '' %>" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="end_date">⏰ End Date & Time:</label>
+                    <input type="datetime-local" id="end_date" name="end_date" 
+                           value="<%= election ? election.end_date.slice(0,16) : '' %>" required>
+                </div>
+            </div>
+            
+            <div class="candidates-section">
+                <h3>👥 Candidates</h3>
+                <p>Add at least 2 candidates for the election</p>
+                
+                <div id="candidates-container">
+                    <div class="candidate-input">
+                        <input type="text" name="candidate_names[]" placeholder="Candidate Name" required>
+                        <input type="text" name="candidate_descriptions[]" placeholder="Description (optional)">
+                    </div>
+                    <div class="candidate-input">
+                        <input type="text" name="candidate_names[]" placeholder="Candidate Name" required>
+                        <input type="text" name="candidate_descriptions[]" placeholder="Description (optional)">
+                    </div>
+                </div>
+                <button type="button" id="add-candidate" class="btn-secondary">➕ Add Another Candidate</button>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                    <%= election ? 'Update Election' : 'Create Election' %>
+                </button>
+                <a href="/admin/elections" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        document.getElementById('add-candidate').addEventListener('click', function() {
+            const container = document.getElementById('candidates-container');
+            const div = document.createElement('div');
+            div.className = 'candidate-input';
+            div.innerHTML = `
+                <input type="text" name="candidate_names[]" placeholder="Candidate Name" required>
+                <input type="text" name="candidate_descriptions[]" placeholder="Description (optional)">
+                <button type="button" class="btn-remove" onclick="this.parentElement.remove()">Remove</button>
+            `;
+            container.appendChild(div);
+        });
+    </script>
+
+    <style>
+        .candidates-section {
+            margin: 35px 0;
+            padding: 25px;
+            border: 2px dashed var(--gray-light);
+            border-radius: var(--border-radius);
+            background: var(--light);
+        }
+        
+        .candidates-section h3 {
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .candidates-section p {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+        
+        .candidate-input {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .candidate-input {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</body>
+</html>

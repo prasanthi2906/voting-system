@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vote Submitted - Voting Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">🗳️ Voting Platform</h1>
+            <div class="nav-links">
+                <% if (user) { %>
+                    <span>Welcome, <%= user.username %> (<%= user.role %>)</span>
+                    <form method="POST" action="/logout" style="display:inline;">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <div class="success-container">
+            <div class="success-icon">✅</div>
+            <h1>Vote Successfully Submitted!</h1>
+            
+            <div class="success-message">
+                <p>Thank you for participating in the democratic process.</p>
+                <% if (election) { %>
+                    <p>Your vote for <strong><%= election.title %></strong> has been recorded securely.</p>
+                <% } %>
+            </div>
+
+            <div class="success-details">
+                <div class="detail-card">
+                    <h3>📝 Vote Receipt</h3>
+                    <div class="detail-item">
+                        <span class="detail-label">Voter ID:</span>
+                        <span class="detail-value"><%= user.username %></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Time Submitted:</span>
+                        <span class="detail-value"><%= new Date().toLocaleString() %></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value success-badge">Successfully Recorded</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="success-actions">
+                <a href="/voter" class="btn-primary">🏠 Return to Dashboard</a>
+                <a href="/logout" class="btn-secondary">🔒 Logout</a>
+            </div>
+
+            <div class="security-notice">
+                <h3>🔒 Security Notice</h3>
+                <p>Your vote has been recorded anonymously and securely. For your privacy:</p>
+                <ul>
+                    <li>Your individual vote choice is never stored with your personal information</li>
+                    <li>You cannot change your vote once submitted</li>
+                    <li>You can only vote once per election</li>
+                    <li>All votes are encrypted and stored securely</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

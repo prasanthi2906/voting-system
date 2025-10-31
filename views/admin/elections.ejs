@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Elections - Voting Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">🗳️ Voting Platform</h1>
+            <div class="nav-links">
+                <% if (user) { %>
+                    <span>Welcome, <%= user.username %> (<%= user.role %>)</span>
+                    <form method="POST" action="/logout" style="display:inline;">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <div class="dashboard-header">
+            <h1>📋 Manage Elections</h1>
+            <p>View and manage all your created elections</p>
+            <a href="/admin/elections/new" class="btn-primary">➕ Create New Election</a>
+        </div>
+
+        <% if (elections.length > 0) { %>
+            <div class="elections-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% elections.forEach(election => { %>
+                            <tr>
+                                <td><strong><%= election.title %></strong></td>
+                                <td><%= election.description %></td>
+                                <td><%= new Date(election.start_date).toLocaleDateString() %></td>
+                                <td><%= new Date(election.end_date).toLocaleDateString() %></td>
+                                <td>
+                                    <span class="status <%= election.status %>">
+                                        <%= election.status %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a href="/admin/elections/<%= election.id %>" class="btn-small">Edit</a>
+                                        <a href="/admin/elections/<%= election.id %>/results" class="btn-small">Results</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        <% } else { %>
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3>No Elections Created</h3>
+                <p>You haven't created any elections yet. Start by creating your first election!</p>
+                <a href="/admin/elections/new" class="btn-primary">Create Your First Election</a>
+            </div>
+        <% } %>
+    </main>
+
+    <style>
+        .elections-table {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        .elections-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .elections-table th {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 15px 20px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .elections-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+        
+        .elections-table tr:hover td {
+            background: rgba(102, 126, 234, 0.02);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .elections-table {
+                overflow-x: auto;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</body>
+</html>

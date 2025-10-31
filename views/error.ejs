@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Voters - <%= election.title %> - Voting Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">🗳️ Voting Platform</h1>
+            <div class="nav-links">
+                <% if (user) { %>
+                    <span>Welcome, <%= user.username %> (<%= user.role %>)</span>
+                    <form method="POST" action="/logout" style="display:inline;">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <div class="dashboard-header">
+            <h1>👥 Manage Voters - <%= election.title %></h1>
+            <p>View and manage eligible voters for this election</p>
+            <a href="/admin/elections" class="btn-secondary">← Back to Elections</a>
+        </div>
+
+        <% if (voters.length > 0) { %>
+            <div class="elections-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Voter ID</th>
+                            <th>Voter Name</th>
+                            <th>Voting Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% voters.forEach(voter => { %>
+                            <tr>
+                                <td><strong><%= voter.voter_id %></strong></td>
+                                <td><%= voter.voter_name %></td>
+                                <td>
+                                    <% if (voter.has_voted) { %>
+                                        <span class="status completed">Voted</span>
+                                    <% } else { %>
+                                        <span class="status active">Not Voted</span>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <% if (!voter.has_voted) { %>
+                                            <button class="btn-small">Send Reminder</button>
+                                        <% } %>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="voter-stats">
+                <div class="stat-card">
+                    <h3><%= voters.length %></h3>
+                    <p>Total Eligible Voters</p>
+                </div>
+                <div class="stat-card">
+                    <h3><%= voters.filter(v => v.has_voted).length %></h3>
+                    <p>Votes Cast</p>
+                </div>
+                <div class="stat-card">
+                    <h3><%= Math.round((voters.filter(v => v.has_voted).length / voters.length) * 100) %>%</h3>
+                    <p>Participation Rate</p>
+                </div>
+            </div>
+        <% } else { %>
+            <div class="empty-state">
+                <div class="empty-icon">👥</div>
+                <h3>No Voters Added</h3>
+                <p>No voters have been added to this election yet. Add voters to enable voting.</p>
+            </div>
+        <% } %>
+    </main>
+
+    <style>
+        .voter-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .voter-stats .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .voter-stats .stat-card h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+    </style>
+</body>
+</html>

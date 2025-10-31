@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Add Voters - Voting Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">🗳️ Voting Platform</h1>
+            <div class="nav-links">
+                <% if (user) { %>
+                    <span>Welcome, <%= user.username %> (<%= user.role %>)</span>
+                    <form method="POST" action="/logout" style="display:inline;">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <div class="dashboard-header">
+            <h1>📥 Bulk Add Voters</h1>
+            <p>Add multiple voters to <%= election.title %></p>
+            <a href="/admin/elections/<%= election.id %>/voters" class="btn-secondary">← Back to Voters</a>
+        </div>
+
+        <% if (error) { %>
+            <div class="alert error"><%= error %></div>
+        <% } %>
+
+        <form method="POST" action="/admin/elections/<%= election.id %>/bulk-add-voters" class="election-form">
+            <div class="form-group">
+                <label for="voters_data">Voter Data:</label>
+                <textarea id="voters_data" name="voters_data" rows="10" 
+                          placeholder="Enter voter data in this format:
+VoterID, Voter Name
+STU001, Alice Brown
+STU002, Bob Wilson
+STU003, Carol Davis
+
+One voter per line. Format: VoterID, Full Name"></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Add Voters</button>
+                <a href="/admin/elections/<%= election.id %>/voters" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+
+        <div class="info-box">
+            <h3>📋 Format Instructions</h3>
+            <p><strong>Required Format:</strong> One voter per line, comma-separated</p>
+            <pre>VoterID, Full Name
+STU001, Alice Brown
+STU002, Bob Wilson
+STU003, Carol Davis</pre>
+            
+            <h4>💡 Tips:</h4>
+            <ul>
+                <li>Voter IDs must be unique</li>
+                <li>You can copy-paste from a spreadsheet</li>
+                <li>Empty lines will be ignored</li>
+                <li>Duplicate Voter IDs will be skipped</li>
+            </ul>
+        </div>
+    </main>
+
+    <style>
+        .info-box pre {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</body>
+</html>

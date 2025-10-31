@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vote - <%= election.title %> - Voting Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">🗳️ Voting Platform</h1>
+            <div class="nav-links">
+                <% if (user) { %>
+                    <span>Welcome, <%= user.username %> (<%= user.role %>)</span>
+                    <form method="POST" action="/logout" style="display:inline;">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <div class="vote-container">
+            <div class="vote-header">
+                <h1>🗳️ Cast Your Vote</h1>
+                <h2><%= election.title %></h2>
+                <p class="election-description"><%= election.description %></p>
+                
+                <div class="election-info">
+                    <div class="info-item">
+                        <span class="info-label">📅 Election Period:</span>
+                        <span class="info-value">
+                            <%= new Date(election.start_date).toLocaleDateString() %> - 
+                            <%= new Date(election.end_date).toLocaleDateString() %>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">⏰ Time Remaining:</span>
+                        <span class="info-value">
+                            <% 
+                                const now = new Date();
+                                const end = new Date(election.end_date);
+                                const diffTime = end - now;
+                                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                            %>
+                            <%= diffDays > 0 ? `${diffDays} days remaining` : 'Ending soon' %>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <form method="POST" action="/vote/<%= election.id %>" class="vote-form">
+                <h3>🎯 Select your candidate:</h3>
+                
+                <div class="candidates-list">
+                    <% candidates.forEach(candidate => { %>
+                        <div class="candidate-option">
+                            <input type="radio" id="candidate-<%= candidate.id %>" name="candidateId" value="<%= candidate.id %>" required>
+                            <label for="candidate-<%= candidate.id %>">
+                                <strong class="candidate-name"><%= candidate.name %></strong>
+                                <% if (candidate.description) { %>
+                                    <p class="candidate-description"><%= candidate.description %></p>
+                                <% } %>
+                            </label>
+                        </div>
+                    <% }); %>
+                </div>
+                
+                <div class="vote-actions">
+                    <button type="submit" class="btn-primary">Submit Vote</button>
+                    <a href="/voter" class="btn-secondary">Cancel</a>
+                </div>
+                
+                <div class="vote-notice">
+                    <p>⚠️ <strong>Important:</strong> You can only vote once per election. Your vote is final and cannot be changed.</p>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <style>
+        .vote-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .vote-header h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .vote-header h2 {
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+        
+        .election-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 10px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .vote-form h3 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .candidate-option {
+            margin-bottom: 15px;
+            padding: 20px;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .candidate-option:hover {
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+        
+        .candidate-option input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+        
+        .candidate-name {
+            font-size: 1.2rem;
+            color: var(--dark);
+        }
+        
+        .candidate-description {
+            color: var(--gray);
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+        
+        .vote-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .vote-notice {
+            padding: 15px;
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .vote-notice p {
+            margin: 0;
+            color: #856404;
+        }
+    </style>
+</body>
+</html>
